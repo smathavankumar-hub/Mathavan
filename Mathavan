@@ -1,0 +1,494 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <iomanip>
+#include <algorithm>
+
+using namespace std;
+
+// ===============================
+// MATHAVAN MART - E COMMERCE BACKEND
+// ===============================
+
+struct Product {
+    int id;
+    string name;
+    string category;
+    string brand;
+    double price;
+    double oldPrice;
+    int stock;
+};
+
+struct CartItem {
+    int productId;
+    int quantity;
+};
+
+class MathavanMart {
+
+private:
+
+    vector<Product> products;
+    vector<CartItem> cart;
+
+public:
+
+    // ===============================
+    // ADD PRODUCTS
+    // ===============================
+
+    void addProducts() {
+
+        products.push_back({
+            101,
+            "Men Casual Shirt",
+            "Men",
+            "Roadster",
+            699,
+            1499,
+            50
+        });
+
+        products.push_back({
+            102,
+            "Women Floral Dress",
+            "Women",
+            "Tokyo Talkies",
+            899,
+            1999,
+            40
+        });
+
+        products.push_back({
+            103,
+            "Running Shoes",
+            "Shoes",
+            "Puma",
+            1499,
+            2999,
+            30
+        });
+
+        products.push_back({
+            104,
+            "Smart Watch",
+            "Accessories",
+            "Noise",
+            1999,
+            3999,
+            25
+        });
+
+        products.push_back({
+            105,
+            "Laptop Backpack",
+            "Bags",
+            "Wildcraft",
+            1099,
+            2499,
+            35
+        });
+
+        products.push_back({
+            106,
+            "Premium Sunglasses",
+            "Accessories",
+            "Fastrack",
+            799,
+            1599,
+            45
+        });
+
+        products.push_back({
+            107,
+            "Cotton Hoodie",
+            "Men",
+            "HRX",
+            999,
+            1999,
+            20
+        });
+
+        products.push_back({
+            108,
+            "Women's Handbag",
+            "Women",
+            "Lavie",
+            1299,
+            2799,
+            25
+        });
+    }
+
+    // ===============================
+    // SHOW PRODUCTS
+    // ===============================
+
+    void showProducts() {
+
+        cout << "\n=========================================\n";
+        cout << "          MATHAVAN MART\n";
+        cout << "       TRENDING PRODUCTS\n";
+        cout << "=========================================\n";
+
+        cout << left
+             << setw(6) << "ID"
+             << setw(25) << "PRODUCT"
+             << setw(15) << "BRAND"
+             << setw(15) << "CATEGORY"
+             << setw(12) << "PRICE"
+             << setw(10) << "STOCK"
+             << endl;
+
+        cout << "--------------------------------------------------------------\n";
+
+        for (auto &p : products) {
+
+            cout << left
+                 << setw(6) << p.id
+                 << setw(25) << p.name
+                 << setw(15) << p.brand
+                 << setw(15) << p.category
+                 << "Rs." << setw(8) << p.price
+                 << setw(10) << p.stock
+                 << endl;
+        }
+    }
+
+    // ===============================
+    // SEARCH PRODUCT
+    // ===============================
+
+    void searchProduct() {
+
+        string keyword;
+
+        cout << "\nEnter product name/category: ";
+        cin.ignore();
+        getline(cin, keyword);
+
+        transform(
+            keyword.begin(),
+            keyword.end(),
+            keyword.begin(),
+            ::tolower
+        );
+
+        bool found = false;
+
+        for (auto &p : products) {
+
+            string name = p.name;
+            string category = p.category;
+            string brand = p.brand;
+
+            transform(
+                name.begin(),
+                name.end(),
+                name.begin(),
+                ::tolower
+            );
+
+            transform(
+                category.begin(),
+                category.end(),
+                category.begin(),
+                ::tolower
+            );
+
+            transform(
+                brand.begin(),
+                brand.end(),
+                brand.begin(),
+                ::tolower
+            );
+
+            if (
+                name.find(keyword) != string::npos ||
+                category.find(keyword) != string::npos ||
+                brand.find(keyword) != string::npos
+            ) {
+
+                cout << "\nProduct Found";
+                cout << "\nID       : " << p.id;
+                cout << "\nName     : " << p.name;
+                cout << "\nBrand    : " << p.brand;
+                cout << "\nCategory : " << p.category;
+                cout << "\nPrice    : Rs." << p.price;
+                cout << "\nStock    : " << p.stock << "\n";
+
+                found = true;
+            }
+        }
+
+        if (!found) {
+            cout << "\nNo products found.\n";
+        }
+    }
+
+    // ===============================
+    // ADD TO CART
+    // ===============================
+
+    void addToCart() {
+
+        int id;
+        int quantity;
+
+        cout << "\nEnter Product ID: ";
+        cin >> id;
+
+        Product* product = nullptr;
+
+        for (auto &p : products) {
+
+            if (p.id == id) {
+                product = &p;
+                break;
+            }
+        }
+
+        if (product == nullptr) {
+
+            cout << "\nProduct not found.\n";
+            return;
+        }
+
+        cout << "Enter quantity: ";
+        cin >> quantity;
+
+        if (quantity <= 0) {
+
+            cout << "\nInvalid quantity.\n";
+            return;
+        }
+
+        if (quantity > product->stock) {
+
+            cout << "\nNot enough stock.\n";
+            return;
+        }
+
+        for (auto &item : cart) {
+
+            if (item.productId == id) {
+
+                if (item.quantity + quantity >
+                    product->stock) {
+
+                    cout << "\nNot enough stock.\n";
+                    return;
+                }
+
+                item.quantity += quantity;
+
+                cout << "\nProduct quantity updated!\n";
+                return;
+            }
+        }
+
+        cart.push_back({
+            id,
+            quantity
+        });
+
+        cout << "\nAdded to MATHAVAN MART Bag!\n";
+    }
+
+    // ===============================
+    // SHOW CART
+    // ===============================
+
+    void showCart() {
+
+        if (cart.empty()) {
+
+            cout << "\nYour shopping bag is empty.\n";
+            return;
+        }
+
+        double total = 0;
+
+        cout << "\n=========================================\n";
+        cout << "          MATHAVAN MART BAG\n";
+        cout << "=========================================\n";
+
+        for (auto &item : cart) {
+
+            for (auto &p : products) {
+
+                if (p.id == item.productId) {
+
+                    double subtotal =
+                        p.price * item.quantity;
+
+                    total += subtotal;
+
+                    cout << "\nProduct : "
+                         << p.name;
+
+                    cout << "\nBrand   : "
+                         << p.brand;
+
+                    cout << "\nPrice   : Rs."
+                         << p.price;
+
+                    cout << "\nQuantity: "
+                         << item.quantity;
+
+                    cout << "\nSubtotal: Rs."
+                         << subtotal;
+
+                    cout << "\n--------------------------";
+                }
+            }
+        }
+
+        cout << "\n\nTOTAL: Rs."
+             << total << endl;
+    }
+
+    // ===============================
+    // REMOVE FROM CART
+    // ===============================
+
+    void removeFromCart() {
+
+        int id;
+
+        cout << "\nEnter Product ID to remove: ";
+        cin >> id;
+
+        for (auto it = cart.begin();
+             it != cart.end();
+             ++it) {
+
+            if (it->productId == id) {
+
+                cart.erase(it);
+
+                cout << "\nProduct removed from cart.\n";
+                return;
+            }
+        }
+
+        cout << "\nProduct not found in cart.\n";
+    }
+
+    // ===============================
+    // CHECKOUT
+    // ===============================
+
+    void checkout() {
+
+        if (cart.empty()) {
+
+            cout << "\nCart is empty.\n";
+            return;
+        }
+
+        double total = 0;
+
+        for (auto &item : cart) {
+
+            for (auto &p : products) {
+
+                if (p.id == item.productId) {
+
+                    total +=
+                        p.price * item.quantity;
+
+                    p.stock -= item.quantity;
+                }
+            }
+        }
+
+        cout << "\n=========================================\n";
+        cout << "             ORDER CONFIRMED\n";
+        cout << "=========================================\n";
+
+        cout << "Store : MATHAVAN MART\n";
+        cout << "Amount: Rs."
+             << total << endl;
+
+        cout << "\nThank you for shopping!\n";
+
+        cart.clear();
+    }
+
+    // ===============================
+    // MAIN MENU
+    // ===============================
+
+    void run() {
+
+        addProducts();
+
+        int choice;
+
+        do {
+
+            cout << "\n\n";
+            cout << "=========================================\n";
+            cout << "           MATHAVAN MART\n";
+            cout << "        E-COMMERCE BACKEND\n";
+            cout << "=========================================\n";
+
+            cout << "\n1. Show Products";
+            cout << "\n2. Search Product";
+            cout << "\n3. Add To Cart";
+            cout << "\n4. View Cart";
+            cout << "\n5. Remove From Cart";
+            cout << "\n6. Checkout";
+            cout << "\n7. Exit";
+
+            cout << "\n\nEnter choice: ";
+            cin >> choice;
+
+            switch(choice) {
+
+                case 1:
+                    showProducts();
+                    break;
+
+                case 2:
+                    searchProduct();
+                    break;
+
+                case 3:
+                    addToCart();
+                    break;
+
+                case 4:
+                    showCart();
+                    break;
+
+                case 5:
+                    removeFromCart();
+                    break;
+
+                case 6:
+                    checkout();
+                    break;
+
+                case 7:
+                    cout << "\nThank you for using MATHAVAN MART!\n";
+                    break;
+
+                default:
+                    cout << "\nInvalid choice.\n";
+            }
+
+        } while(choice != 7);
+    }
+};
+
+int main() {
+
+    MathavanMart mart;
+
+    mart.run();
+
+    return 0;
+}
